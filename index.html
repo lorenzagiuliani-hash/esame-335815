@@ -10,20 +10,32 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="intestazione">
-    <nav aria-label="Navigazione principale">
-      <ul class="menu">
-        <li><a href="index.html" data-testo="Jaac.po" aria-current="page">Jaac.po</a></li>
-        <li><a href="vedo-cose.html" data-testo="Vedo cose">Vedo cose</a></li>
-        <li><a href="faccio-cose.html" data-testo="Faccio cose">Faccio cose</a></li>
-      </ul>
-    </nav>
-  </header>
-
   <main>
-    <section class="apertura">
-      <h1 class="titolo">JAAC.PO</h1>
+    <!-- Prima schermata: scorrendo, il nome si allunga, torna su e sotto compare la presentazione -->
+    <section id="apertura" class="apertura">
+      <div id="palco" class="palco">
+        <header id="intestazione" class="intestazione">
+          <nav aria-label="Navigazione principale">
+            <ul class="menu">
+              <li><a href="index.html" data-testo="Jaac.po" aria-current="page">Jaac.po</a></li>
+              <li><a href="vedo-cose.html" data-testo="Vedo cose">Vedo cose</a></li>
+              <li><a href="faccio-cose.html" data-testo="Faccio cose">Faccio cose</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <h1 id="titolo" class="titolo">JAAC.PO</h1>
+
+        <p id="presentazione" class="presentazione">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+          incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+          exercitation ullamco laboris.
+        </p>
+      </div>
     </section>
   </main>
+
+   <script src="particelle.js"></script>
+  <script src="titolo.js"></script>
 </body>
 </html>

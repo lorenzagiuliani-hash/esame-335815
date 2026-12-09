@@ -50,7 +50,7 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(1.1rem, 2.1vw, 2.6rem);
+  font-size: clamp(1rem, 1.7vw, 2.1rem);
   line-height: 1.1;
 }
 
@@ -88,17 +88,19 @@ body {
   outline-offset: 0.3em;
 }
 
-/* ---------- Prima schermata ---------- */
-.apertura {
+/* ---------- Prima schermata ----------
+   Senza animazione: il nome in basso a sinistra e sotto la presentazione. */
+.palco {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
   min-height: 100vh;
   min-height: 100svh;
   padding: 0 var(--margine) calc(var(--margine) * 1.4);
 }
 
-/* Il nome in basso a sinistra, largo circa l'85% dello schermo */
+/* Il nome, largo circa l'85% dello schermo */
 .titolo {
   margin: 0;
   color: var(--arancio);
@@ -108,6 +110,65 @@ body {
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+/* Testo di presentazione: al massimo 5 righe, largo circa 3/4 dello schermo */
+.presentazione {
+  position: relative;
+  max-width: 75vw;
+  margin: 1.5em 0 0;
+  font-size: clamp(1.05rem, 2vw, 2.2rem);
+  line-height: 1.35;
+}
+
+/* ---------- Con l'animazione allo scorrimento (titolo.js) ----------
+   La sezione è più alta dello schermo: mentre la si scorre, il "palco"
+   resta fermo e il nome si deforma. Poi la pagina riprende a scorrere. */
+.animato .apertura {
+  height: 450vh;
+}
+
+.animato .palco {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.animato .titolo {
+  position: absolute;
+  top: 0;
+  left: var(--margine);
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.animato .presentazione {
+  position: absolute;
+  left: var(--margine);
+  margin: 0;
+  opacity: 0;
+}
+
+/* ---------- Particelle che formano il testo (particelle.js) ----------
+   Le parole vere sono invisibili finché i puntini non le hanno formate. */
+.particelle .presentazione .parola {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.particelle .presentazione .parola.visibile {
+  opacity: 1;
+}
+
+.tela-particelle {
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  pointer-events: none;
 }
 
 /* ---------- Testo solo per lettori di schermo ---------- */
