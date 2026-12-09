@@ -62,3 +62,12 @@ Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e s
   - `particelle.js` ricava i punti di ogni parola e li sposta su un `canvas` in base allo scorrimento; quando la parola è formata compare il testo vero.
 - **Accessibilità:** il testo vero resta sempre nella pagina ed è leggibile dai lettori di schermo; il canvas è nascosto ai lettori (`aria-hidden`). Con «riduci movimento», o senza JavaScript, nome e testo si vedono subito e fermi.
 - **Verifiche:** animazione provata su computer, tablet e telefono, senza scorrimento orizzontale; scorrendo avanti e indietro le parole si formano e si disfano correttamente.
+
+
+## Sessione 3 — Pagina «Vedo cose»: anello di foto e foto aperta
+
+- **Indicazioni date all'AI:** ho disegnato il layout della foto aperta e dato come riferimento un anello di foto in 3D. L'anello gira sempre da solo, ma si può anche far girare toccandolo o trascinandolo; tutte le schede blu `#0510F5` finché non avrò le foto vere. Nella foto aperta: foto grande al centro, le altre ai lati più in basso, poi titolo, luogo e data, una descrizione di 2 righe (lorem ipsum) e il link «Guarda le altre foto di...»; «← torna indietro» con la freccia, in grassetto al passaggio del mouse. Le grandezze dei testi le ho date io nel layout.
+- **Fatto dall'AI:** l'anello in CSS 3D (`perspective`, `rotateY`) con `foto.js`, con un'inerzia dopo il trascinamento; la foto aperta con la libreria **Swiper** (da CDN), che permette lo swipe col dito, il trascinamento e le frecce della tastiera; sotto, la griglia delle altre foto dello stesso luogo. Lo stile è in un file a parte, `foto.css`.
+- **Accessibilità:** ogni scheda è un pulsante con un'etichetta per i lettori di schermo; «torna indietro» funziona anche con Esc; con «riduci movimento» l'anello non gira da solo.
+- **Verifiche:** provata su computer e telefono, senza scorrimento orizzontale; il link «Guarda le altre foto» porta alla griglia giusta.
+- **Da fare:** sostituire i rettangoli blu con le foto vere, prese da Supabase.
