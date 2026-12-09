@@ -1,17 +1,16 @@
 /* =========================================================
-   JAAC.PO — pagina "Vedo cose" (anello di foto e foto aperta)
+   JAAC.PO — pagina "Vedo cose" (anello di foto e fotocamera che si avvicina)
    Usa i colori e i caratteri definiti in style.css.
+   Le misure delle schede (--larghezza-carta, --altezza-carta) le calcola foto.js.
    ========================================================= */
 
 :root {
   --blu: #0510f5; /* segnaposto delle foto, finché non ci sono le immagini vere */
-
-  /* Larghezza della foto aperta: circa metà schermo sul computer */
-  --larghezza-scheda: min(48vw, 920px);
 }
 
-/* ---------- 1. Anello di foto ---------- */
+/* ---------- L'anello ---------- */
 .vista-anello {
+  position: relative;
   height: 100vh;
   height: 100svh;
 }
@@ -41,42 +40,46 @@
   transform-style: preserve-3d;
 }
 
-/* Ogni foto dell'anello: per ora un rettangolo blu */
+/* Ogni foto dell'anello: per ora un rettangolo blu.
+   Ha già la grandezza "da vicino": da lontano l'anello intero viene rimpicciolito. */
 .carta {
-  --larghezza: clamp(60px, 8vw, 170px);
-  --altezza: calc(var(--larghezza) * 0.8);
   position: absolute;
-  top: calc(var(--altezza) / -2);
-  left: calc(var(--larghezza) / -2);
-  width: var(--larghezza);
-  height: var(--altezza);
+  top: calc(var(--altezza-carta) / -2);
+  left: calc(var(--larghezza-carta) / -2);
+  width: var(--larghezza-carta);
+  height: var(--altezza-carta);
   margin: 0;
   padding: 0;
-  border: 2px solid var(--sabbia);
-  border-radius: 8px;
+  border: var(--bordo, 2px) solid var(--sabbia);
+  border-radius: 24px;
   background: var(--blu);
   cursor: pointer;
   backface-visibility: visible;
 }
 
 .carta:focus-visible {
-  outline: 3px solid var(--marrone);
-  outline-offset: 2px;
+  outline: 6px solid var(--marrone);
+  outline-offset: 4px;
 }
 
-/* ---------- 2. Foto aperta ---------- */
-.dettaglio {
-  position: relative;
-  padding-top: clamp(5.5rem, 19vh, 13rem);
-  padding-bottom: var(--margine);
-  overflow-x: hidden;
+/* ---------- Testi e "torna indietro" (visibili quando la fotocamera è vicina) ---------- */
+.torna,
+.didascalia {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease, visibility 0.4s;
 }
 
-/* "torna indietro": a sinistra della foto, in alto */
+.foto-vicina .torna,
+.foto-vicina .didascalia {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* "torna indietro": sopra la foto, allineato al suo bordo sinistro */
 .torna {
   position: absolute;
-  top: clamp(5.5rem, 19vh, 13rem);
-  right: calc(50% + var(--larghezza-scheda) / 2 + 2vw);
+  left: calc(50% - var(--larghezza-carta) / 2);
   z-index: 2;
   display: inline-flex;
   flex-direction: column;
@@ -113,38 +116,19 @@
   outline-offset: 0.3em;
 }
 
-.swiper-foto {
-  width: 100%;
-  overflow: visible;
-}
-
-.swiper-foto .swiper-slide {
-  width: var(--larghezza-scheda);
-}
-
-/* La foto (per ora un rettangolo blu) */
-.foto-grande {
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  border-radius: 24px;
-  background: var(--blu);
-  transition: transform 0.5s ease;
-}
-
-/* Le foto ai lati sono più in basso, come nel layout */
-.swiper-slide:not(.swiper-slide-active) .foto-grande {
-  transform: translateY(47%);
-}
-
-/* I testi si vedono solo nella foto al centro */
-.scheda-testi {
+/* Titolo, luogo, testo e link: sotto la foto */
+.didascalia {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
   padding: 1.6rem 0 0 0.6rem;
-  transition: opacity 0.3s ease;
+  transform: translateX(-50%);
 }
 
-.swiper-slide:not(.swiper-slide-active) .scheda-testi {
-  visibility: hidden;
+/* Breve dissolvenza quando si passa a un'altra foto */
+.didascalia.cambia {
   opacity: 0;
+  transition-duration: 0.18s;
 }
 
 .scheda-titolo {
@@ -192,10 +176,11 @@
   font-weight: 700;
 }
 
-/* ---------- 3. Le altre foto dello stesso luogo ---------- */
+/* ---------- Le altre foto dello stesso luogo ---------- */
 .altre-foto {
-  width: var(--larghezza-scheda);
-  margin: 6rem auto 0;
+  width: var(--larghezza-carta, min(48vw, 920px));
+  margin: 4rem auto 0;
+  padding-bottom: var(--margine);
   scroll-margin-top: var(--margine);
 }
 
@@ -232,23 +217,7 @@
 
 /* ---------- Telefono e tablet ---------- */
 @media (max-width: 800px) {
-  :root {
-    --larghezza-scheda: 80vw;
-  }
-
-  /* "torna indietro" sopra la foto, a sinistra */
-  .torna {
-    top: clamp(4.5rem, 12vh, 7rem);
-    right: auto;
-    left: 10vw;
-  }
-
-  .dettaglio {
-    padding-top: clamp(7rem, 18vh, 10rem);
-  }
-
-  .foto-grande {
-    aspect-ratio: 4 / 3;
+  .carta {
     border-radius: 16px;
   }
 
@@ -258,8 +227,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .foto-grande,
-  .scheda-testi {
+  .torna,
+  .didascalia {
     transition: none;
   }
 }

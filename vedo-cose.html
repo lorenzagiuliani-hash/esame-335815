@@ -7,8 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Boldonse&family=Jost:wght@400;700&display=swap">
-  <!-- Swiper: libreria per scorrere le foto aperte con il dito o il mouse -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="cursore.css">
   <link rel="stylesheet" href="foto.css">
@@ -27,30 +25,33 @@
   <main>
     <h1 class="solo-lettori">Vedo cose</h1>
 
-    <!-- Vista generale: le foto disposte ad anello che gira -->
-    <section id="vista-anello" class="vista-anello" aria-label="Tutte le foto: trascina per far girare l'anello, clicca una foto per aprirla">
+    <!-- L'anello di foto. Cliccando una foto la "fotocamera" si avvicina;
+         poi si scorre seguendo il cerchio. -->
+    <section id="vista-anello" class="vista-anello" aria-label="Foto disposte ad anello: trascina per far girare l'anello, clicca una foto per avvicinarti">
       <div id="scena" class="scena">
         <div id="anello" class="anello"></div>
       </div>
-    </section>
 
-    <!-- Foto aperta: si scorre a destra e a sinistra -->
-    <section id="dettaglio" class="dettaglio" aria-label="Foto aperta" hidden>
       <button id="torna" class="torna" type="button" data-testo="← torna indietro">← torna indietro</button>
 
-      <div class="swiper swiper-foto">
-        <div id="schede" class="swiper-wrapper"></div>
+      <!-- Testi della foto davanti alla fotocamera -->
+      <div id="didascalia" class="didascalia" aria-live="polite">
+        <h2 id="scheda-titolo" class="scheda-titolo"></h2>
+        <p id="scheda-luogo" class="scheda-luogo"></p>
+        <p id="scheda-testo" class="scheda-testo"></p>
+        <a id="link-altre" class="link-altre" href="#altre-foto"></a>
       </div>
+    </section>
 
-      <!-- Le altre foto dello stesso luogo -->
-      <section id="altre-foto" class="altre-foto" aria-labelledby="titolo-altre">
-        <h2 id="titolo-altre" class="altre-titolo"></h2>
-        <div id="griglia-altre" class="griglia-altre"></div>
-      </section>
+    <!-- Le altre foto dello stesso luogo -->
+    <section id="altre-foto" class="altre-foto" aria-labelledby="titolo-altre" hidden>
+      <h2 id="titolo-altre" class="altre-titolo"></h2>
+      <div id="griglia-altre" class="griglia-altre"></div>
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
+  <!-- GSAP: libreria per animazioni fluide (avvicinamento della fotocamera e scorrimento) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="foto.js"></script>
   <script src="cursore.js"></script>
 </body>

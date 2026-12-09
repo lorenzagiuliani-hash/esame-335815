@@ -1,8 +1,9 @@
 // JAAC.PO — pagina "Vedo cose"
-// 1. Anello 3D di foto: gira da solo e si può far girare trascinando (mouse o dito).
-// 2. Cliccando una foto si apre: si scorre a destra e a sinistra con Swiper.
-// 3. Sotto, il link porta alle altre foto dello stesso luogo.
-// Per ora le foto sono rettangoli blu: più avanti arriveranno da Supabase con le immagini vere.
+// Un anello 3D di foto che gira da solo e si può far girare trascinando.
+// Cliccando una foto la "fotocamera" si avvicina all'anello finché quella foto
+// riempie la vista; poi trascinando (o con le frecce) ci si sposta lungo il cerchio.
+// "← torna indietro" fa lo zoom indietro fino alla vista dell'anello intero.
+// Le animazioni sono fatte con GSAP; per ora le foto sono rettangoli blu.
 
 (function () {
   // ---------- Dati di prova ----------
@@ -21,200 +22,303 @@
   }));
 
   const movimentoRidotto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = foto.length;
+  const PASSO = 360 / N;               // gradi fra una foto e la successiva
+  const GIRO_DA_SOLO = movimentoRidotto ? 0 : 0.06;
 
-  function crea(tag, classe, testo) {
-    const el = document.createElement(tag);
-    if (classe) el.className = classe;
-    if (testo) el.textContent = testo;
-    return el;
-  }
-
-  // ---------- 1. L'anello ----------
+  // ---------- Elementi della pagina ----------
   const vistaAnello = document.getElementById('vista-anello');
   const scena = document.getElementById('scena');
   const anello = document.getElementById('anello');
-  const carte = [];
+  const torna = document.getElementById('torna');
+  const didascalia = document.getElementById('didascalia');
+  const titolo = document.getElementById('scheda-titolo');
+  const luogo = document.getElementById('scheda-luogo');
+  const testo = document.getElementById('scheda-testo');
+  const linkAltre = document.getElementById('link-altre');
+  const sezioneAltre = document.getElementById('altre-foto');
+  const titoloAltre = document.getElementById('titolo-altre');
+  const grigliaAltre = document.getElementById('griglia-altre');
 
-  foto.forEach((f, indice) => {
+  function crea(tag, classe, contenuto) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (contenuto) el.textContent = contenuto;
+    return el;
+  }
+
+  // Le schede dell'anello
+  const carte = foto.map((f, indice) => {
     const carta = crea('button', 'carta');
     carta.type = 'button';
     carta.setAttribute('aria-label', 'Apri ' + f.titolo + ', ' + f.luogo.nome);
     carta.addEventListener('click', () => {
       if (trascinato) return;
-      apri(indice, carta);
+      if (modo === 'anello') apri(indice);
+      else if (modo === 'foto' && indice !== attuale) vai(indice);
     });
     anello.append(carta);
-    carte.push(carta);
+    return carta;
   });
 
-  let rotazione = 0;      // gradi
-  let velocita = 0;       // spinta data dal trascinamento, che si esaurisce piano piano
-  const GIRO_DA_SOLO = movimentoRidotto ? 0 : 0.06; // gradi per fotogramma
+  // ---------- Lo stato della "fotocamera" ----------
+  // vicino: 0 = anello intero visto da lontano, 1 = fotocamera davanti a una foto
+  // rotazione: quanto è girato l'anello, in gradi
+  const stato = { vicino: 0, rotazione: 0 };
+  let modo = 'anello';     // 'anello', 'foto' oppure 'movimento' (durante lo zoom)
+  let attuale = 0;         // foto davanti alla fotocamera
+  let velocita = 0;        // inerzia dopo il trascinamento dell'anello
+  let m = {};              // misure, ricalcolate quando cambia la finestra
 
-  // Dispone le carte in cerchio, girate "di taglio" come in uno schedario
-  function disponi() {
-    const telefono = window.innerWidth < 700;
-    const raggio = Math.min(window.innerWidth * (telefono ? 0.42 : 0.3), window.innerHeight * 0.45, 640);
-    const passo = 360 / carte.length;
+  function limita(v, min, max) {
+    return Math.min(Math.max(v, min), max);
+  }
+
+  function mescola(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  // Angolo fra -180 e 180 gradi
+  function normalizza(gradi) {
+    return ((gradi % 360) + 540) % 360 - 180;
+  }
+
+  function misura() {
+    const lw = window.innerWidth;
+    const lh = window.innerHeight;
+    const telefono = lw <= 800;
+
+    // Grandezza della foto quando la fotocamera è vicina (come nel layout)
+    const larghezza = telefono ? lw * 0.8 : Math.min(lw * 0.48, 920);
+    const altezza = larghezza * (telefono ? 0.75 : 0.5);
+
+    // Vista da lontano: schede piccole su un anello come prima
+    const schedaLontana = limita(lw * 0.08, 60, 170);
+    const scalaLontana = schedaLontana / larghezza;
+    const raggioLontano = Math.min(lw * (telefono ? 0.36 : 0.3), lh * 0.45, 640) / scalaLontana;
+
+    // Vista da vicino: l'anello si allarga, così le foto vicine si vedono appena ai lati
+    const spazio = lw * 0.05;
+    const raggioVicino = (larghezza + spazio) / Math.sin(PASSO * Math.PI / 180);
+
+    // Dove sta la foto da vicino: in alto, sotto il menu
+    const sopraFoto = telefono ? limita(lh * 0.18, 112, 160) : limita(lh * 0.19, 88, 208);
+    const box = scena.getBoundingClientRect();
+    const spazioSopra = parseFloat(getComputedStyle(scena).paddingTop) || 0;
+    const centroAnello = spazioSopra + (box.height - spazioSopra) / 2;
+    const spostaGiu = sopraFoto + altezza / 2 - centroAnello;
+
+    m = { larghezza, altezza, scalaLontana, raggioLontano, raggioVicino, sopraFoto, spostaGiu, telefono };
+
+    anello.style.setProperty('--larghezza-carta', larghezza + 'px');
+    anello.style.setProperty('--altezza-carta', altezza + 'px');
+    document.documentElement.style.setProperty('--larghezza-carta', larghezza + 'px');
+
+    // Testi e "torna indietro" sotto e sopra la foto vicina
+    didascalia.style.top = (sopraFoto + altezza) + 'px';
+    didascalia.style.width = larghezza + 'px';
+    torna.style.top = (sopraFoto - 40) + 'px';
+
+    disegna();
+  }
+
+  // Disegna l'anello per lo stato attuale
+  function disegna() {
+    const k = stato.vicino;
+    const scala = mescola(m.scalaLontana, 1, k);
+    const raggio = mescola(m.raggioLontano, m.raggioVicino, k);
+    // Distanza della foto davanti: diminuisce in modo regolare, così la fotocamera avanza senza scatti
+    const davanti = mescola(m.scalaLontana * m.raggioLontano, 0, k);
+    const profondita = davanti - scala * raggio;
+    const inclinazione = mescola(-20, 0, k);
+    const giroCarta = mescola(90, 0, k);   // da lontano le schede sono "di taglio", da vicino di fronte
+    const bordo = (1 - k) * 2 / scala;
+
+    anello.style.transform =
+      'translateY(' + (m.spostaGiu * k) + 'px) translateZ(' + profondita + 'px) ' +
+      'rotateX(' + inclinazione + 'deg) rotateY(' + stato.rotazione + 'deg) scale3d(' + scala + ',' + scala + ',' + scala + ')';
+    anello.style.setProperty('--bordo', bordo + 'px');
+
     carte.forEach((carta, i) => {
-      carta.style.transform = 'rotateY(' + (i * passo) + 'deg) translateZ(' + raggio + 'px) rotateY(90deg)';
+      carta.style.transform = 'rotateY(' + (i * PASSO) + 'deg) translateZ(' + raggio + 'px) rotateY(' + giroCarta + 'deg)';
+      // Da vicino si vedono solo la foto davanti e quelle accanto
+      const angolo = Math.abs(normalizza(i * PASSO + stato.rotazione));
+      const lontana = limita((angolo - PASSO * 1.3) / PASSO, 0, 1);
+      const trasparenza = 1 - k * lontana;
+      carta.style.opacity = trasparenza;
+      carta.style.visibility = trasparenza < 0.02 ? 'hidden' : 'visible';
     });
   }
 
-  function aggiornaAnello() {
-    anello.style.transform = 'rotateX(-20deg) rotateY(' + rotazione + 'deg)';
+  // Animazione con GSAP (se la libreria non si carica, il cambio avviene subito)
+  function anima(valori, durata, curva, fine) {
+    if (window.gsap && !movimentoRidotto) {
+      gsap.killTweensOf(stato);
+      gsap.to(stato, Object.assign({}, valori, { duration: durata, ease: curva, onUpdate: disegna, onComplete: fine }));
+    } else {
+      Object.assign(stato, valori);
+      disegna();
+      if (fine) fine();
+    }
   }
 
-  // Trascinamento
+  // Rotazione che porta la foto i davanti alla fotocamera, scegliendo la strada più corta
+  function rotazionePer(i) {
+    const obiettivo = -i * PASSO;
+    return stato.rotazione + normalizza(obiettivo - stato.rotazione);
+  }
+
+  // ---------- Testi della foto davanti ----------
+  function aggiornaTesti() {
+    const f = foto[attuale];
+    titolo.textContent = f.titolo;
+    luogo.textContent = f.luogo.nome + ', ' + f.luogo.data;
+    testo.textContent = f.testo;
+    linkAltre.textContent = 'Guarda le altre foto ' + f.luogo.di;
+    linkAltre.dataset.testo = linkAltre.textContent;
+
+    titoloAltre.textContent = 'Altre foto ' + f.luogo.di;
+    grigliaAltre.textContent = '';
+    foto.forEach((altra, i) => {
+      if (altra.luogo !== f.luogo || i === attuale) return;
+      const miniatura = crea('button', 'miniatura');
+      miniatura.type = 'button';
+      miniatura.setAttribute('aria-label', 'Apri ' + altra.titolo);
+      miniatura.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: movimentoRidotto ? 'auto' : 'smooth' });
+        vai(i);
+      });
+      grigliaAltre.append(miniatura);
+    });
+  }
+
+  // Cambia i testi con una breve dissolvenza
+  function cambiaTesti() {
+    didascalia.classList.add('cambia');
+    setTimeout(() => {
+      aggiornaTesti();
+      didascalia.classList.remove('cambia');
+    }, movimentoRidotto ? 0 : 180);
+  }
+
+  function mostraDettagli(visibili) {
+    document.body.classList.toggle('foto-vicina', visibili);
+    sezioneAltre.hidden = !visibili;
+  }
+
+  // ---------- Aprire, scorrere, tornare indietro ----------
+  function apri(i) {
+    attuale = i;
+    modo = 'movimento';
+    velocita = 0;
+    aggiornaTesti();
+    window.scrollTo(0, 0);
+    anima({ vicino: 1, rotazione: rotazionePer(i) }, 1.4, 'power3.inOut', () => {
+      modo = 'foto';
+      mostraDettagli(true);
+      torna.focus({ focusVisible: false });
+    });
+  }
+
+  function vai(i) {
+    const n = ((i % N) + N) % N;
+    if (n !== attuale) {
+      attuale = n;
+      cambiaTesti();
+    }
+    anima({ rotazione: rotazionePer(n) }, 0.8, 'power3.out');
+  }
+
+  function chiudi() {
+    if (modo !== 'foto') return;
+    modo = 'movimento';
+    mostraDettagli(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    anima({ vicino: 0 }, 1.3, 'power3.inOut', () => {
+      modo = 'anello';
+      carte[attuale].focus({ preventScroll: true, focusVisible: false });
+    });
+  }
+
+  torna.addEventListener('click', chiudi);
+
+  linkAltre.addEventListener('click', (evento) => {
+    evento.preventDefault();
+    sezioneAltre.scrollIntoView({ behavior: movimentoRidotto ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  // ---------- Trascinare (mouse o dito) ----------
   let premuto = false;
   let trascinato = false;
+  let xInizio = 0;
   let xPrecedente = 0;
+  let rotazioneInizio = 0;
 
   scena.addEventListener('pointerdown', (evento) => {
+    if (modo === 'movimento') return;
     premuto = true;
     trascinato = false;
-    xPrecedente = evento.clientX;
+    xInizio = xPrecedente = evento.clientX;
+    rotazioneInizio = stato.rotazione;
     velocita = 0;
+    if (window.gsap) gsap.killTweensOf(stato);
   });
 
   window.addEventListener('pointermove', (evento) => {
     if (!premuto) return;
     const dx = evento.clientX - xPrecedente;
-    if (Math.abs(dx) > 3) trascinato = true;
-    rotazione += dx * 0.25;
-    velocita = dx * 0.25;
+    if (Math.abs(evento.clientX - xInizio) > 4) trascinato = true;
+
+    if (modo === 'anello') {
+      stato.rotazione += dx * 0.25;
+      velocita = dx * 0.25;
+    } else if (modo === 'foto') {
+      // Da vicino: trascinare quanto una foto porta alla foto successiva
+      stato.rotazione = rotazioneInizio + (evento.clientX - xInizio) * (PASSO / m.larghezza);
+    }
     xPrecedente = evento.clientX;
-    aggiornaAnello();
+    disegna();
   });
 
-  window.addEventListener('pointerup', () => {
+  window.addEventListener('pointerup', (evento) => {
+    if (!premuto) return;
     premuto = false;
+
+    if (modo === 'foto' && trascinato) {
+      // Si ferma sulla foto più vicina; basta uno spostamento breve per passare alla successiva
+      const spostamento = evento.clientX - xInizio;
+      let passi = Math.round(spostamento / m.larghezza);
+      if (passi === 0 && Math.abs(spostamento) > m.larghezza * 0.12) passi = spostamento > 0 ? 1 : -1;
+      vai(attuale - passi);
+    }
+
     // Il clic arriva subito dopo: azzero "trascinato" un attimo dopo
     setTimeout(() => { trascinato = false; }, 0);
   });
 
-  // Gira sempre da solo; dopo un trascinamento continua per inerzia e poi rallenta
+  // ---------- Tastiera ----------
+  document.addEventListener('keydown', (evento) => {
+    if (modo === 'foto') {
+      if (evento.key === 'ArrowRight') vai(attuale + 1);
+      if (evento.key === 'ArrowLeft') vai(attuale - 1);
+      if (evento.key === 'Escape') chiudi();
+    } else if (modo === 'anello' && anello.contains(document.activeElement)) {
+      if (evento.key === 'ArrowLeft') { stato.rotazione += 10; disegna(); }
+      if (evento.key === 'ArrowRight') { stato.rotazione -= 10; disegna(); }
+    }
+  });
+
+  // ---------- L'anello gira da solo quando è visto da lontano ----------
   function gira() {
-    if (!premuto && dettaglio.hidden) {
-      rotazione += GIRO_DA_SOLO + velocita;
+    if (modo === 'anello' && !premuto) {
+      stato.rotazione += GIRO_DA_SOLO + velocita;
       velocita *= 0.95;
-      aggiornaAnello();
+      disegna();
     }
     requestAnimationFrame(gira);
   }
 
-  // Da tastiera: frecce sinistra e destra quando una foto ha il focus
-  anello.addEventListener('keydown', (evento) => {
-    if (evento.key === 'ArrowLeft') { rotazione += 10; aggiornaAnello(); }
-    if (evento.key === 'ArrowRight') { rotazione -= 10; aggiornaAnello(); }
-  });
-
-  window.addEventListener('resize', disponi);
-  disponi();
-  aggiornaAnello();
-
-  // ---------- 2. La foto aperta ----------
-  const dettaglio = document.getElementById('dettaglio');
-  const schede = document.getElementById('schede');
-  const torna = document.getElementById('torna');
-  const titoloAltre = document.getElementById('titolo-altre');
-  const grigliaAltre = document.getElementById('griglia-altre');
-  const sezioneAltre = document.getElementById('altre-foto');
-  let swiper = null;
-  let cartaDiPartenza = null;
-
-  foto.forEach((f) => {
-    const slide = crea('div', 'swiper-slide');
-    const scheda = crea('article', 'scheda');
-
-    const immagine = crea('div', 'foto-grande');
-    immagine.setAttribute('role', 'img');
-    immagine.setAttribute('aria-label', f.titolo + ' (immagine segnaposto)');
-
-    const testi = crea('div', 'scheda-testi');
-    testi.append(
-      crea('h2', 'scheda-titolo', f.titolo),
-      crea('p', 'scheda-luogo', f.luogo.nome + ', ' + f.luogo.data),
-      crea('p', 'scheda-testo', f.testo)
-    );
-
-    const link = crea('a', 'link-altre', 'Guarda le altre foto ' + f.luogo.di);
-    link.href = '#altre-foto';
-    link.dataset.testo = link.textContent;
-    link.addEventListener('click', (evento) => {
-      evento.preventDefault();
-      sezioneAltre.scrollIntoView({ behavior: movimentoRidotto ? 'auto' : 'smooth', block: 'start' });
-    });
-    testi.append(link);
-
-    scheda.append(immagine, testi);
-    slide.append(scheda);
-    schede.append(slide);
-  });
-
-  // Sotto: le altre foto dello stesso luogo della foto aperta
-  function aggiornaAltre() {
-    if (!swiper) return; // Swiper non è ancora pronto
-    const attuale = foto[swiper.activeIndex];
-    titoloAltre.textContent = 'Altre foto ' + attuale.luogo.di;
-    grigliaAltre.textContent = '';
-    foto
-      .filter((f) => f.luogo === attuale.luogo && f !== attuale)
-      .forEach((f) => {
-        const miniatura = crea('button', 'miniatura');
-        miniatura.type = 'button';
-        miniatura.setAttribute('aria-label', 'Apri ' + f.titolo);
-        miniatura.addEventListener('click', () => {
-          swiper.slideTo(foto.indexOf(f));
-          window.scrollTo({ top: 0, behavior: movimentoRidotto ? 'auto' : 'smooth' });
-        });
-        grigliaAltre.append(miniatura);
-      });
-  }
-
-  function apri(indice, carta) {
-    cartaDiPartenza = carta;
-    vistaAnello.hidden = true;
-    dettaglio.hidden = false;
-    window.scrollTo(0, 0);
-
-    // Swiper si avvia quando è visibile, altrimenti non conosce le misure
-    if (!swiper) {
-      swiper = new Swiper('.swiper-foto', {
-        centeredSlides: true,
-        slidesPerView: 'auto',
-        spaceBetween: '5%',
-        breakpoints: { 0: { spaceBetween: '4%' }, 801: { spaceBetween: '5%' } },
-        initialSlide: indice,
-        grabCursor: true,
-        speed: 500,
-        keyboard: { enabled: true },
-        a11y: {
-          prevSlideMessage: 'Foto precedente',
-          nextSlideMessage: 'Foto successiva',
-          slideLabelMessage: 'Foto {{index}} di {{slidesLength}}'
-        },
-        on: { slideChange: aggiornaAltre }
-      });
-    } else {
-      swiper.update();
-      swiper.slideTo(indice, 0);
-    }
-    aggiornaAltre();
-    torna.focus({ focusVisible: false });
-  }
-
-  function chiudi() {
-    dettaglio.hidden = true;
-    vistaAnello.hidden = false;
-    window.scrollTo(0, 0);
-    if (cartaDiPartenza) cartaDiPartenza.focus({ preventScroll: true });
-  }
-
-  torna.addEventListener('click', chiudi);
-  document.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape' && !dettaglio.hidden) chiudi();
-  });
-
+  window.addEventListener('resize', misura);
+  misura();
   requestAnimationFrame(gira);
 })();
