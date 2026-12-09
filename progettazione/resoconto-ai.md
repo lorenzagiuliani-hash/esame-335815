@@ -119,3 +119,12 @@ Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e s
 - **Accessibilità:** il canvas è nascosto ai lettori di schermo (`aria-hidden`); con «riduci movimento» la nuvola resta ferma.
 - **Verifiche:** provata su computer e telefono, fluida e senza scorrimento orizzontale.
 - **Da fare:** titolo e link veri della canzone; collegare i puntini al ritmo dell'anteprima audio presa con l'API iTunes.
+
+## Sessione 5 — Cursore personalizzato
+
+- **Indicazioni date all'AI:** al posto della freccia, un pallino marrone scuro `#752802`, che diventa arancione `#D87702` (il colore del nome) quando si passa sopra qualcosa che si può cliccare o con cui si può interagire.
+- **Correzioni mie:** il pallino era troppo grande: l'ho fatto rimpicciolire di circa il 30% (da 22 a 16 px).
+- **Fatto dall'AI:** `cursore.js` crea il pallino e lo fa seguire al mouse; diventa arancione sopra link, pulsanti, foto, miniature e la nuvola di puntini. Lo stile è in `cursore.css`, collegato a tutte e tre le pagine.
+- **Accessibilità:** il pallino funziona solo con il mouse (su telefono e tablet non cambia nulla); se lo script non parte resta il cursore normale; il contorno di focus per chi usa la tastiera resta visibile.
+- **Verifiche:** provato sulle tre pagine; il pallino cambia colore sopra il menu, le foto e i link.
+- **Problema risolto:** modificando le misure era sparita la riga che arrotonda il pallino (`border-radius: 50%`) e il cursore era diventato quadrato. L'ho risolto reincollando il file completo.
