@@ -38,10 +38,11 @@
     return a + (b - a) * t;
   }
 
-  // Le lettere di Boldonse escono un po' dal riquadro del testo (sopra e sotto):
-  // per allungare il nome in modo preciso si misura la parte "disegnata" delle lettere
-  const SPORGE_SOPRA = 0.155; // in proporzione alla grandezza del carattere
-  const SPORGE_SOTTO = 0.04;
+  // Le lettere di Boldonse escono un po' dal riquadro del testo (sopra e sotto).
+  // Nel CSS il nome ha già uno spazio in più (padding) che copre questa parte,
+  // quindi qui non serve aggiungere altro.
+  const SPORGE_SOPRA = 0; // in proporzione alla grandezza del carattere
+  const SPORGE_SOTTO = 0;
   let sporgeSopra = 0;
 
   function misura() {

@@ -112,6 +112,36 @@ body {
   white-space: nowrap;
 }
 
+/* Il nome con la stessa texture granulosa dello sfondo:
+   la grana e le macchie sono dipinte dentro le lettere (background-clip: text).
+   Se il browser non lo supporta, il nome resta arancione pieno. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .titolo {
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.1  0 0 0 0 0  0 0 0 2 -0.7'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='400' preserveAspectRatio='none'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.012' numOctaves='3' seed='5'/><feColorMatrix values='0 0 0 0 0.46  0 0 0 0 0.16  0 0 0 0 0.01  0 0 0 0.9 -0.35'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"),
+      linear-gradient(var(--arancio), var(--arancio));
+    background-size: 260px 260px, 100% 100%, 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    /* Le lettere di Boldonse escono un po' dal loro riquadro: questo spazio in più
+       fa sì che la texture le copra per intero, senza spostare il nome */
+    padding: 0.16em 0 0.07em;
+    margin: -0.16em 0 -0.07em;
+  }
+}
+
+/* Con i colori forzati del sistema (alto contrasto) il nome torna testo normale */
+@media (forced-colors: active) {
+  .titolo {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
 /* Testo di presentazione: al massimo 5 righe, largo fin dove arriva la "C" del nome */
 .presentazione {
   position: relative;
@@ -142,6 +172,7 @@ body {
   position: absolute;
   top: 0;
   left: var(--margine);
+  margin: 0;               /* qui la posizione la decide titolo.js */
   transform-origin: top left;
   will-change: transform;
 }
@@ -191,4 +222,32 @@ body {
   .titolo {
     font-size: 16.4vw;
   }
+}
+
+/* ---------- Sabbia sullo sfondo: texture granulosa ----------
+   Due strati di "rumore" fermi, generati dal browser (filtro SVG), solo più scuri dello sfondo:
+   1. una grana fine, come la sabbia;
+   2. delle macchie morbide più grandi, come le zone più scure della sabbia.
+   Non servono immagini e la palette resta la stessa. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* 1. Grana fine */
+body::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.14  0 0 0 0 0.01  0 0 0 1.6 -0.62'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  opacity: 0.6;
+}
+
+/* 2. Macchie morbide */
+body::after {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.008' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 0.46  0 0 0 0 0.16  0 0 0 0 0.01  0 0 0 1.2 -0.45'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+  background-size: 100% 100%;    /* una sola grande macchia, senza ripetizioni né giunture */
+  background-repeat: no-repeat;
+  opacity: 0.35;
 }
