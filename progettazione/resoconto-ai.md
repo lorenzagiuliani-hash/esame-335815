@@ -33,3 +33,32 @@ Il codice viene scritto con l'AI, copiato in VS Code, controllato nel browser e 
 **Problemi risolti**
 - Il passaggio al grassetto faceva spostare le voci del menu. Ora il testo in grassetto è già presente in modo invisibile (`::after`), così lo spazio è riservato e le voci restano ferme.
 - Futura non è un carattere web gratuito. Dove non è installata (Windows, Android) compare Jost da Google Fonts, che ha forme simili.
+
+# Resoconto del lavoro con l'AI
+
+Strumento: **Claude** (Anthropic), modello Claude Opus 5.5, in chat.
+Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e salvato su GitHub con un commit per ogni passo.
+
+## Sessione 1 — Base del sito
+
+- **Fatto da me:** la moodboard (palette, caratteri, riferimenti, pagina delle scelte visive) e il layout della prima pagina.
+- **Indicazioni date all'AI:** tre pagine (Jaac.po, Vedo cose, Faccio cose); sfondo sabbia `#E1A32F`; testi e menu marrone `#752802`; nome «JAAC.PO» in Boldonse arancio `#D87702`, in basso a sinistra, largo circa l'85% dello schermo; menu in alto a destra in Futura, sottolineato, in grassetto sulla pagina corrente e al passaggio del mouse, non fisso; sito responsive.
+- **Fatto dall'AI:** ha tradotto le mie indicazioni in HTML e CSS, con i colori in variabili e misure che si adattano allo schermo.
+- **Verifiche:** pagine a 375, 768, 1280 e 1920 px senza scorrimento orizzontale; navigazione con Tab; un solo h1 per pagina. Contrasto del marrone sul sabbia: 4,6:1. Il titolo arancio ha un contrasto basso per scelta: è un logotipo, escluso dal requisito WCAG 1.4.3.
+
+## Sessione 2 — Animazione della prima pagina: titolo e testo
+
+- **Indicazioni date all'AI:** ho disegnato i tre momenti dell'animazione e ho dato come riferimento delle immagini dell'effetto di dispersione di particelle.
+  1. Scorrendo, il nome «JAAC.PO» si allunga verso l'alto (stretch).
+  2. Arrivato al massimo torna alla sua forma, in alto sotto il menu.
+  3. Sotto compare una breve presentazione, al massimo 5 righe (per ora lorem ipsum), che si forma parola per parola, come quando si legge, da puntini sparsi che si riordinano.
+- **Correzioni mie:**
+  - sul telefono il nome deve allungarsi fino in alto, senza il limite che l'AI aveva messo;
+  - il testo era troppo largo: l'ho fatto restringere a circa 3/4 dello schermo;
+  - le particelle erano a tempo e troppo veloci: le ho fatte collegare allo scorrimento, così le parole si formano mentre si scorre e si disfano tornando su;
+  - le voci del menu erano troppo grandi: le ho fatte rimpicciolire di circa il 20%.
+- **Fatto dall'AI:**
+  - `titolo.js` calcola quanto si è scorso e deforma il nome con `scaleY()`, mentre la sezione resta ferma (`position: sticky`);
+  - `particelle.js` ricava i punti di ogni parola e li sposta su un `canvas` in base allo scorrimento; quando la parola è formata compare il testo vero.
+- **Accessibilità:** il testo vero resta sempre nella pagina ed è leggibile dai lettori di schermo; il canvas è nascosto ai lettori (`aria-hidden`). Con «riduci movimento», o senza JavaScript, nome e testo si vedono subito e fermi.
+- **Verifiche:** animazione provata su computer, tablet e telefono, senza scorrimento orizzontale; scorrendo avanti e indietro le parole si formano e si disfano correttamente.
