@@ -7,7 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Boldonse&family=Jost:wght@400;700&display=swap">
+  <!-- Swiper: libreria per scorrere le foto aperte con il dito o il mouse -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="foto.css">
 </head>
 <body>
   <header class="intestazione">
@@ -22,7 +25,31 @@
 
   <main>
     <h1 class="solo-lettori">Vedo cose</h1>
-    <!-- Qui andranno le foto -->
+
+    <!-- Vista generale: le foto disposte ad anello che gira -->
+    <section id="vista-anello" class="vista-anello" aria-label="Tutte le foto: trascina per far girare l'anello, clicca una foto per aprirla">
+      <div id="scena" class="scena">
+        <div id="anello" class="anello"></div>
+      </div>
+    </section>
+
+    <!-- Foto aperta: si scorre a destra e a sinistra -->
+    <section id="dettaglio" class="dettaglio" aria-label="Foto aperta" hidden>
+      <button id="torna" class="torna" type="button" data-testo="← torna indietro">← torna indietro</button>
+
+      <div class="swiper swiper-foto">
+        <div id="schede" class="swiper-wrapper"></div>
+      </div>
+
+      <!-- Le altre foto dello stesso luogo -->
+      <section id="altre-foto" class="altre-foto" aria-labelledby="titolo-altre">
+        <h2 id="titolo-altre" class="altre-titolo"></h2>
+        <div id="griglia-altre" class="griglia-altre"></div>
+      </section>
+    </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
+  <script src="foto.js"></script>
 </body>
 </html>

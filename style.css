@@ -50,7 +50,7 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(1rem, 1.7vw, 2.1rem);
+  font-size: clamp(0.9rem, 1.1vw, 1.35rem);
   line-height: 1.1;
 }
 
@@ -62,7 +62,7 @@ body {
   color: var(--marrone);
   font-weight: 400;
   text-decoration: underline;
-  text-decoration-thickness: 0.07em;
+  text-decoration-thickness: 0.05em;
   text-underline-offset: 0.2em;
 }
 
@@ -112,13 +112,13 @@ body {
   white-space: nowrap;
 }
 
-/* Testo di presentazione: al massimo 5 righe, largo circa 3/4 dello schermo */
+/* Testo di presentazione: al massimo 5 righe, largo fin dove arriva la "C" del nome */
 .presentazione {
   position: relative;
-  max-width: 75vw;
+  max-width: max(48vw, 17rem);
   margin: 1.5em 0 0;
-  font-size: clamp(1.05rem, 2vw, 2.2rem);
-  line-height: 1.35;
+  font-size: clamp(0.95rem, 1.2vw, 1.35rem);
+  line-height: 1.4;
 }
 
 /* ---------- Con l'animazione allo scorrimento (titolo.js) ----------

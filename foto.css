@@ -1,0 +1,265 @@
+/* =========================================================
+   JAAC.PO — pagina "Vedo cose" (anello di foto e foto aperta)
+   Usa i colori e i caratteri definiti in style.css.
+   ========================================================= */
+
+:root {
+  --blu: #0510f5; /* segnaposto delle foto, finché non ci sono le immagini vere */
+
+  /* Larghezza della foto aperta: circa metà schermo sul computer */
+  --larghezza-scheda: min(48vw, 920px);
+}
+
+/* ---------- 1. Anello di foto ---------- */
+.vista-anello {
+  height: 100vh;
+  height: 100svh;
+}
+
+.scena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding-top: 8vh;
+  perspective: 1800px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;   /* col dito si fa girare l'anello, ma la pagina può ancora scorrere in verticale */
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+}
+
+.scena:active {
+  cursor: grabbing;
+}
+
+.anello {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* Ogni foto dell'anello: per ora un rettangolo blu */
+.carta {
+  --larghezza: clamp(60px, 8vw, 170px);
+  --altezza: calc(var(--larghezza) * 0.8);
+  position: absolute;
+  top: calc(var(--altezza) / -2);
+  left: calc(var(--larghezza) / -2);
+  width: var(--larghezza);
+  height: var(--altezza);
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--sabbia);
+  border-radius: 8px;
+  background: var(--blu);
+  cursor: pointer;
+  backface-visibility: visible;
+}
+
+.carta:focus-visible {
+  outline: 3px solid var(--marrone);
+  outline-offset: 2px;
+}
+
+/* ---------- 2. Foto aperta ---------- */
+.dettaglio {
+  position: relative;
+  padding-top: clamp(5.5rem, 19vh, 13rem);
+  padding-bottom: var(--margine);
+  overflow-x: hidden;
+}
+
+/* "torna indietro": a sinistra della foto, in alto */
+.torna {
+  position: absolute;
+  top: clamp(5.5rem, 19vh, 13rem);
+  right: calc(50% + var(--larghezza-scheda) / 2 + 2vw);
+  z-index: 2;
+  display: inline-flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--marrone);
+  font-family: var(--font-testo);
+  font-size: clamp(0.85rem, 0.9vw, 1.1rem);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Come nel menu: il grassetto invisibile riserva lo spazio */
+.torna::after {
+  content: attr(data-testo);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+
+.torna:hover,
+.torna:focus-visible {
+  font-weight: 700;
+}
+
+.torna:focus-visible {
+  outline: 3px solid var(--marrone);
+  outline-offset: 0.3em;
+}
+
+.swiper-foto {
+  width: 100%;
+  overflow: visible;
+}
+
+.swiper-foto .swiper-slide {
+  width: var(--larghezza-scheda);
+}
+
+/* La foto (per ora un rettangolo blu) */
+.foto-grande {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 24px;
+  background: var(--blu);
+  transition: transform 0.5s ease;
+}
+
+/* Le foto ai lati sono più in basso, come nel layout */
+.swiper-slide:not(.swiper-slide-active) .foto-grande {
+  transform: translateY(47%);
+}
+
+/* I testi si vedono solo nella foto al centro */
+.scheda-testi {
+  padding: 1.6rem 0 0 0.6rem;
+  transition: opacity 0.3s ease;
+}
+
+.swiper-slide:not(.swiper-slide-active) .scheda-testi {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.scheda-titolo {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.8vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.scheda-luogo {
+  margin: 0.35em 0 0;
+  font-size: clamp(0.85rem, 0.9vw, 1.1rem);
+}
+
+/* Breve descrizione: 2 righe */
+.scheda-testo {
+  margin: 0.8em 0 0;
+  font-size: clamp(0.95rem, 1.25vw, 1.5rem);
+  line-height: 1.35;
+}
+
+.link-altre {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  margin: 1.4em 0 0 auto;
+  color: var(--marrone);
+  font-size: clamp(0.85rem, 0.9vw, 1.1rem);
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+}
+
+.link-altre::after {
+  content: attr(data-testo);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+
+.link-altre:hover,
+.link-altre:focus-visible {
+  font-weight: 700;
+}
+
+/* ---------- 3. Le altre foto dello stesso luogo ---------- */
+.altre-foto {
+  width: var(--larghezza-scheda);
+  margin: 6rem auto 0;
+  scroll-margin-top: var(--margine);
+}
+
+.altre-titolo {
+  margin: 0 0 1rem;
+  font-size: clamp(1rem, 1.2vw, 1.4rem);
+  font-weight: 700;
+}
+
+.griglia-altre {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+}
+
+.miniatura {
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blu);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.miniatura:hover {
+  transform: scale(1.04);
+}
+
+.miniatura:focus-visible {
+  outline: 3px solid var(--marrone);
+  outline-offset: 3px;
+}
+
+/* ---------- Telefono e tablet ---------- */
+@media (max-width: 800px) {
+  :root {
+    --larghezza-scheda: 80vw;
+  }
+
+  /* "torna indietro" sopra la foto, a sinistra */
+  .torna {
+    top: clamp(4.5rem, 12vh, 7rem);
+    right: auto;
+    left: 10vw;
+  }
+
+  .dettaglio {
+    padding-top: clamp(7rem, 18vh, 10rem);
+  }
+
+  .foto-grande {
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+  }
+
+  .griglia-altre {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto-grande,
+  .scheda-testi {
+    transition: none;
+  }
+}
