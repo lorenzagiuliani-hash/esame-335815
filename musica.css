@@ -1,0 +1,108 @@
+/* =========================================================
+   JAAC.PO — pagina "Faccio cose" (musica)
+   Usa i colori e i caratteri definiti in style.css.
+   ========================================================= */
+
+.pagina-musica {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Il brano occupa tutto lo schermo: titolo a sinistra, nuvola al centro, link sotto a destra */
+.brano {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr min(66vw, 1200px) 1fr;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 7rem var(--margine) var(--margine);
+}
+
+.brano-testi {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  justify-self: start;
+  margin-left: 6vw;
+}
+
+.brano-titolo {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.8vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.brano-info {
+  margin: 0.35em 0 0;
+  font-size: clamp(0.85rem, 0.9vw, 1.1rem);
+}
+
+/* La nuvola di puntini al centro */
+.nuvola {
+  grid-column: 2;
+  grid-row: 2;
+  display: block;
+  width: 100%;
+  height: clamp(300px, 58vh, 680px);
+}
+
+/* Il link sotto la nuvola, un po' a destra */
+.link-ascolta {
+  grid-column: 2 / 4;
+  grid-row: 3;
+  justify-self: start;
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: 62%;
+  color: var(--marrone);
+  font-size: clamp(0.85rem, 0.9vw, 1.1rem);
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+/* Come nel menu: il grassetto invisibile riserva lo spazio */
+.link-ascolta::after {
+  content: attr(data-testo);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+
+.link-ascolta:hover,
+.link-ascolta:focus-visible {
+  font-weight: 700;
+}
+
+.link-ascolta:focus-visible {
+  outline: 3px solid var(--marrone);
+  outline-offset: 0.3em;
+}
+
+/* ---------- Telefono e tablet ---------- */
+@media (max-width: 800px) {
+  .brano {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .brano-testi,
+  .nuvola,
+  .link-ascolta {
+    grid-column: 1;
+  }
+
+  .brano-testi {
+    margin-left: 0;
+  }
+
+  .link-ascolta {
+    justify-self: end;
+    margin-left: 0;
+  }
+}

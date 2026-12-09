@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Boldonse&family=Jost:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="musica.css">
 </head>
 <body>
   <header class="intestazione">
@@ -20,9 +21,24 @@
     </nav>
   </header>
 
-  <main>
+  <main class="pagina-musica">
     <h1 class="solo-lettori">Faccio cose</h1>
-    <!-- Qui andrà la musica -->
+
+    <article class="brano">
+      <!-- Titolo della canzone: a sinistra, non al centro -->
+      <header class="brano-testi">
+        <h2 class="brano-titolo">Titolo canzone</h2>
+        <p class="brano-info">Jaac.po · singolo, 2025</p>
+      </header>
+
+      <!-- Nuvola di puntini che si muove (disegnata da musica.js) -->
+      <canvas id="nuvola" class="nuvola" aria-hidden="true"></canvas>
+
+      <!-- Link alla canzone: sotto la nuvola, un po' a destra -->
+      <a class="link-ascolta" href="#" data-testo="Ascolta la canzone">Ascolta la canzone</a>
+    </article>
   </main>
+
+  <script src="musica.js"></script>
 </body>
 </html>
