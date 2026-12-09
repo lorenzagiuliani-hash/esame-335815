@@ -1,0 +1,133 @@
+/* =========================================================
+   JAAC.PO — stile condiviso di tutte le pagine
+   Colori e caratteri sono definiti una volta sola qui sotto.
+   ========================================================= */
+
+/* ---------- Palette e caratteri ---------- */
+:root {
+  --sabbia: #e1a32f;   /* sfondo di tutte le pagine */
+  --marrone: #752802;  /* tutti i testi e il menu */
+  --arancio: #d87702;  /* titolo e alcune interazioni */
+
+  --font-titolo: "Boldonse", "Arial Black", sans-serif;
+  --font-testo: "Futura", "Futura PT", "Jost", "Century Gothic", sans-serif;
+
+  /* Margine laterale: cresce con lo schermo, ma entro un minimo e un massimo */
+  --margine: clamp(1.25rem, 3.5vw, 4.5rem);
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--sabbia);
+  color: var(--marrone);
+  font-family: var(--font-testo);
+  font-weight: 400;
+}
+
+/* ---------- Menu in alto a destra ----------
+   Non è fisso: scorrendo la pagina se ne va con il resto. */
+.intestazione {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  padding: calc(var(--margine) * 0.75) var(--margine);
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5em 1.3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1.1rem, 2.1vw, 2.6rem);
+  line-height: 1.1;
+}
+
+/* Il testo in grassetto è già presente ma invisibile (::after):
+   riserva lo spazio, così passando al grassetto le voci non si spostano */
+.menu a {
+  display: inline-flex;
+  flex-direction: column;
+  color: var(--marrone);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+}
+
+.menu a::after {
+  content: attr(data-testo);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Grassetto sulla pagina in cui ci si trova e passandoci sopra */
+.menu a[aria-current="page"],
+.menu a:hover,
+.menu a:focus-visible {
+  font-weight: 700;
+}
+
+.menu a:focus-visible {
+  outline: 3px solid var(--marrone);
+  outline-offset: 0.3em;
+}
+
+/* ---------- Prima schermata ---------- */
+.apertura {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 var(--margine) calc(var(--margine) * 1.4);
+}
+
+/* Il nome in basso a sinistra, largo circa l'85% dello schermo */
+.titolo {
+  margin: 0;
+  color: var(--arancio);
+  font-family: var(--font-titolo);
+  font-size: 15.5vw;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* ---------- Testo solo per lettori di schermo ---------- */
+.solo-lettori {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Telefono ---------- */
+@media (max-width: 600px) {
+  .menu {
+    gap: 0.4em 1em;
+  }
+
+  /* Sul telefono il nome occupa tutta la larghezza disponibile */
+  .titolo {
+    font-size: 16.4vw;
+  }
+}
