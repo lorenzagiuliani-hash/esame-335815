@@ -1,0 +1,39 @@
+/* =========================================================
+   JAAC.PO — cursore personalizzato
+   Un pallino marrone che segue il mouse; diventa arancione
+   sopra tutto ciò che si può cliccare o con cui si può interagire.
+   Vale solo per computer con mouse (non su telefono e tablet).
+   ========================================================= */
+
+.cursore {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;    /* il centro del pallino è la punta del cursore */
+  border-radius: 50%;       /* lo rende tondo */
+  background: var(--marrone);
+  pointer-events: none;     /* il pallino non blocca i clic */
+  opacity: 0;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+/* Si vede solo quando il mouse è dentro la pagina */
+.cursore.visibile {
+  opacity: 1;
+}
+
+/* Sopra un elemento interattivo diventa arancione */
+.cursore.interattivo {
+  background: var(--arancio);
+}
+
+/* Il cursore normale si nasconde solo se il pallino è attivo (cioè se cursore.js funziona) */
+@media (hover: hover) and (pointer: fine) {
+  html.cursore-attivo,
+  html.cursore-attivo * {
+    cursor: none !important;
+  }
+}
