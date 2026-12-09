@@ -128,3 +128,13 @@ Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e s
 - **Accessibilità:** il pallino funziona solo con il mouse (su telefono e tablet non cambia nulla); se lo script non parte resta il cursore normale; il contorno di focus per chi usa la tastiera resta visibile.
 - **Verifiche:** provato sulle tre pagine; il pallino cambia colore sopra il menu, le foto e i link.
 - **Problema risolto:** modificando le misure era sparita la riga che arrotonda il pallino (`border-radius: 50%`) e il cursore era diventato quadrato. L'ho risolto reincollando il file completo.
+
+
+## Sessione 6 — La fotocamera si avvicina alla foto
+
+- **Indicazioni date all'AI:** quando si sceglie una foto, non deve essere la foto ad avvicinarsi ma la «fotocamera» ad avvicinarsi a lei; poi si scorre con lo swipe seguendo il cerchio; tornando indietro ci deve essere uno zoom out. Tutto fluido, senza scatti.
+- **Fatto dall'AI:** `foto.js` muove l'intero anello in 3D: avvicinandosi, l'anello gira fino a mettere davanti la foto scelta, si allarga, smette di essere inclinato e le schede si girano di fronte; da vicino si trascina (o si usano le frecce) per spostarsi lungo il cerchio, fermandosi sempre su una foto; «torna indietro» riporta all'anello intero. Le animazioni usano la libreria **GSAP** (da CDN) con curve morbide; **Swiper** non serve più ed è stato tolto.
+- **Correzioni mie:** una prima versione ingrandiva solo un rettangolo dalla scheda alla foto: l'ho scartata perché volevo il movimento della fotocamera. «Torna indietro» finiva sopra la foto vicina e non si leggeva: ora è sopra la foto, a sinistra.
+- **Accessibilità:** con «riduci movimento» non ci sono animazioni e la foto si apre subito; le frecce e Esc funzionano da tastiera; il titolo della foto è annunciato ai lettori di schermo quando cambia.
+- **Verifiche:** provato su computer e telefono: avvicinamento, trascinamento lungo il cerchio e zoom out, senza scorrimento orizzontale.
+- **Problema risolto:** incollando il blocco dello zoom al posto di tutto `foto.css`, l'anello aveva perso lo stile; l'ho risolto tornando indietro e reincollando la parte di file.
