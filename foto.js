@@ -16,8 +16,7 @@
   const foto = Array.from({ length: 36 }, (_, i) => ({
     id: i + 1,
     titolo: 'Titolo foto ' + String(i + 1).padStart(2, '0'),
-    luogo: luoghi[i % luoghi.length],
-    testo: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.'
+    luogo: luoghi[i % luoghi.length]
     // immagine: 'assets/foto/...jpg'  ← da aggiungere quando ci saranno le foto
   }));
 
@@ -34,7 +33,6 @@
   const didascalia = document.getElementById('didascalia');
   const titolo = document.getElementById('scheda-titolo');
   const luogo = document.getElementById('scheda-luogo');
-  const testo = document.getElementById('scheda-testo');
   const linkAltre = document.getElementById('link-altre');
   const sezioneAltre = document.getElementById('altre-foto');
   const titoloAltre = document.getElementById('titolo-altre');
@@ -104,8 +102,11 @@
     const spazio = lw * 0.05;
     const raggioVicino = (larghezza + spazio) / Math.sin(PASSO * Math.PI / 180);
 
-    // Dove sta la foto da vicino: in alto, sotto il menu
-    const sopraFoto = telefono ? limita(lh * 0.18, 112, 160) : limita(lh * 0.19, 88, 208);
+    // Dove sta la foto da vicino: al centro della pagina in altezza, contando anche
+    // "torna indietro" sopra e i testi sotto; mai però sotto il menu
+    const spazioTesti = telefono ? 110 : 130;   // titolo, luogo e data, link sotto la foto
+    const minimo = telefono ? 104 : 110;        // spazio per il menu e per "torna indietro"
+    const sopraFoto = Math.max(minimo, (lh - altezza - spazioTesti) / 2);
     const box = scena.getBoundingClientRect();
     const spazioSopra = parseFloat(getComputedStyle(scena).paddingTop) || 0;
     const centroAnello = spazioSopra + (box.height - spazioSopra) / 2;
@@ -117,10 +118,11 @@
     anello.style.setProperty('--altezza-carta', altezza + 'px');
     vistaAnello.style.setProperty('--larghezza-carta', larghezza + 'px');
 
-    // Testi e "torna indietro" sotto e accanto alla foto vicina
+    // Testi sotto la foto vicina; "torna indietro" sopra la foto, allineato al suo bordo sinistro,
+    // così non finisce sopra le foto accanto
     didascalia.style.top = (sopraFoto + altezza) + 'px';
     didascalia.style.width = larghezza + 'px';
-    torna.style.top = (telefono ? sopraFoto - 40 : sopraFoto) + 'px';
+    torna.style.top = (sopraFoto - 44) + 'px';
 
     disegna();
   }
@@ -184,7 +186,6 @@
     const f = foto[attuale];
     titolo.textContent = f.titolo;
     luogo.textContent = f.luogo.nome + ', ' + f.luogo.data;
-    testo.textContent = f.testo;
     linkAltre.textContent = 'Guarda le altre foto ' + f.luogo.di;
     linkAltre.dataset.testo = linkAltre.textContent;
 
