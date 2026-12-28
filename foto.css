@@ -79,10 +79,11 @@
   opacity: 1;
 }
 
-/* "torna indietro": a sinistra della foto, in alto */
+/* "torna indietro": sopra la foto, allineato al suo bordo sinistro
+   (l'altezza la decide foto.js), così non copre le foto accanto */
 .torna {
   position: absolute;
-  right: calc(50% + var(--larghezza-carta) / 2 + 2vw);
+  left: calc(50% - var(--larghezza-carta) / 2);
   z-index: 2;
   display: inline-flex;
   flex-direction: column;
@@ -119,7 +120,7 @@
   outline-offset: 0.3em;
 }
 
-/* Titolo, luogo, testo e link: sotto la foto */
+/* Titolo, luogo e data, link: sotto la foto */
 .didascalia {
   position: absolute;
   left: 50%;
@@ -145,13 +146,6 @@
 .scheda-luogo {
   margin: 0.35em 0 0;
   font-size: clamp(0.85rem, 0.9vw, 1.1rem);
-}
-
-/* Breve descrizione: 2 righe */
-.scheda-testo {
-  margin: 0.8em 0 0;
-  font-size: clamp(0.95rem, 1.25vw, 1.5rem);
-  line-height: 1.35;
 }
 
 .link-altre {
@@ -222,12 +216,6 @@
 @media (max-width: 800px) {
   .carta {
     border-radius: 16px;
-  }
-
-  /* "torna indietro" sopra la foto, a sinistra */
-  .torna {
-    right: auto;
-    left: 10vw;
   }
 
   .griglia-altre {
