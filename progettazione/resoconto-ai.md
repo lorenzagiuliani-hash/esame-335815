@@ -126,3 +126,17 @@ Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e s
   - le nuvole fuori dallo schermo si fermano, così il sito resta fluido.
 - **Fonte e licenza:** iTunes Search API di Apple (https://performance-partners.apple.com/search-api); le anteprime sono fornite da Apple a scopo promozionale e i diritti della musica restano dell'artista. È scritto anche in fondo alla pagina.
 - **Verifiche:** ho controllato sul sito pubblicato le canzoni, avvio, pausa, cambio canzone e il movimento a ritmo; i 4 stati sono stati provati anche con dati di prova; il primo pulsante si clicca; le distanze dal bordo sono uguali ai due lati (108 px su computer, 36 px su telefono).
+
+## Sessione 11 — Ritocchi a «Vedo cose» e menu fisso in «Faccio cose»
+
+- **Indicazioni date all'AI:**
+  - «← torna indietro» finiva sopra le foto accanto: l'ho fatto spostare sopra la foto aperta, allineato al suo bordo sinistro, così si vedrà bene anche con le foto vere;
+  - ho deciso di non mettere la descrizione delle foto: sotto ogni foto restano solo titolo, luogo e data, e le foto sono raggruppate per luogo (link «Guarda le altre foto di…»);
+  - la foto aperta deve stare al centro della pagina in altezza, senza il vuoto che restava in basso;
+  - in «Faccio cose» il menu deve restare in alto mentre si scorre (sticky); in «Jaac.po» e «Vedo cose» resta com'era.
+- **Fatto dall'AI:**
+  - in `foto.js` la posizione della foto aperta si calcola dall'altezza dello schermo: il blocco «torna indietro» + foto + testi è centrato, ma non sale mai sotto il menu;
+  - «torna indietro» sta 44 px sopra la foto;
+  - il testo di descrizione è stato tolto da `vedo-cose.html`, `foto.js` e `foto.css`;
+  - in `canzone.css` il menu di «Faccio cose» è fisso in alto, con lo stesso sfondo sabbia e la stessa grana della pagina (`background-attachment: fixed`), così non si vede il bordo e le canzoni passano sotto senza sovrapporsi alle scritte.
+- **Verifiche:** controllato a 1440 e 375 px: la foto aperta è centrata, «torna indietro» non copre le foto accanto, il menu di «Faccio cose» resta in alto scorrendo e si clicca.
