@@ -6,8 +6,8 @@
 /* ---------- Palette e caratteri ---------- */
 :root {
   --sabbia: #e1a32f;   /* sfondo di tutte le pagine */
-  --marrone: #752802;  /* tutti i testi e il menu */
-  --arancio: #d87702;  /* titolo e alcune interazioni */
+  --marrone: #471700;  /* tutti i testi e il menu (contrasto 6,8:1 sul sabbia) */
+  --arancio: #8a4300;  /* titolo, cursore sugli elementi interattivi (contrasto 3,3:1 sul sabbia) */
 
   --font-titolo: "Boldonse", "Arial Black", sans-serif;
   --font-testo: "Futura", "Futura PT", "Jost", "Century Gothic", sans-serif;
