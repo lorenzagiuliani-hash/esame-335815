@@ -93,3 +93,36 @@ Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e s
   - un testo nascosto per i lettori di schermo (`aria-describedby`) che spiega frecce, Invio ed Esc.
 - **Fatto dall'AI:** ha scritto il codice seguendo queste istruzioni in `style.css`, `foto.css`, `foto.js` e nelle tre pagine HTML.
 - **Verifiche:** ho controllato le tre pagine usando solo Tab, frecce, Invio ed Esc, a 1440 e 375 px.
+
+## Sessione 10 — Pagina «Faccio cose»: canzoni da iTunes e puntini a ritmo
+
+- **Indicazioni date all'AI:** ho deciso io la struttura della pagina e ho dato indicazioni precise:
+  - almeno 3 canzoni di Jaac.po, ognuna con titolo e mese/anno di uscita, presi dall'API iTunes (requisito dell'API esterna senza chiave);
+  - per ogni canzone un pulsante tondo avvia/pausa (▶ / ❚❚) per l'anteprima di 30 secondi;
+  - sotto ogni canzone la sua nuvola di puntini, con forme astratte diverse per ogni canzone, che si muove in modo evidente a ritmo della musica;
+  - le particelle al centro, mai tagliate ai bordi; titolo e data a sinistra, un po' più in alto del centro; «Ascolta la canzone» a destra in basso, alla stessa distanza dal bordo del pulsante a sinistra;
+  - il link «Ascolta la canzone» porta al Linktree, così chi visita il sito sceglie l'app;
+  - i 4 stati fatti con i puntini e una scritta piccola in Boldonse: un cerchio che gira (caricamento), una X (nessun dato), un punto di domanda con «Riprova» (errore);
+  - in fondo alla pagina i link a Instagram, Spotify e SoundCloud e la fonte dell'API.
+- **Correzioni mie:**
+  - all'inizio comparivano solo 2 canzoni: ho chiesto che fossero almeno 3;
+  - il primo pulsante non si cliccava perché finiva sotto il menu: ho fatto lasciare spazio in alto;
+  - le particelle sembravano chiuse in un rettangolo e venivano tagliate: le ho volute al centro con più spazio intorno;
+  - il movimento a ritmo era poco visibile: l'ho fatto rendere più evidente;
+  - ho regolato la posizione di «Ascolta la canzone», lo spazio tra titolo e data e il rientro dai bordi, uguale ai due lati;
+  - sopra le nuove nuvole il cursore non diventava più arancione: l'ho fatto correggere.
+- **Fatto dall'AI:**
+  - `canzone.js` cerca le canzoni su iTunes per nome, poi chiede tutte quelle del suo profilo con il numero dell'artista; tiene le 3 più recenti senza doppioni;
+  - l'anteprima suona con un normale lettore audio, così si sente sempre;
+  - per il ritmo l'anteprima viene scaricata e analizzata a parte: bassi sotto i 150 Hz e volume;
+  - `musica.js` può creare più nuvole: ognuna ha le sue forme e, a ogni colpo di cassa, si allarga del 35%, i puntini diventano più grandi e vengono spinti verso l'esterno; ogni 4 colpi cambia forma;
+  - gli stili nuovi sono in `canzone.css`.
+- **Problema risolto:** nella prima versione l'anteprima non si sentiva, perché l'audio passava dall'analizzatore del browser e questo, con i file di Apple, restituiva silenzio. Ora l'audio e il calcolo del ritmo sono separati: se il ritmo non si può calcolare, la canzone suona lo stesso.
+- **Accessibilità:**
+  - i pulsanti hanno un'etichetta per i lettori di schermo che cambia («Avvia» / «Metti in pausa l'anteprima di…»);
+  - gli stati vengono annunciati ai lettori di schermo;
+  - le nuvole sono nascoste ai lettori (`aria-hidden`);
+  - con «riduci movimento» i puntini restano fermi;
+  - le nuvole fuori dallo schermo si fermano, così il sito resta fluido.
+- **Fonte e licenza:** iTunes Search API di Apple (https://performance-partners.apple.com/search-api); le anteprime sono fornite da Apple a scopo promozionale e i diritti della musica restano dell'artista. È scritto anche in fondo alla pagina.
+- **Verifiche:** ho controllato sul sito pubblicato le canzoni, avvio, pausa, cambio canzone e il movimento a ritmo; i 4 stati sono stati provati anche con dati di prova; il primo pulsante si clicca; le distanze dal bordo sono uguali ai due lati (108 px su computer, 36 px su telefono).
