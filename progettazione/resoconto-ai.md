@@ -138,3 +138,11 @@ Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e s
 - **Accessibilità:** con «riduci movimento» non ci sono animazioni e la foto si apre subito; le frecce e Esc funzionano da tastiera; il titolo della foto è annunciato ai lettori di schermo quando cambia.
 - **Verifiche:** provato su computer e telefono: avvicinamento, trascinamento lungo il cerchio e zoom out, senza scorrimento orizzontale.
 - **Problema risolto:** incollando il blocco dello zoom al posto di tutto `foto.css`, l'anello aveva perso lo stile; l'ho risolto tornando indietro e reincollando la parte di file.
+
+
+## Sessione 8 — Colori più contrastati
+
+- **Indicazioni date all'AI:** il titolo non aveva abbastanza contrasto per i requisiti (e il cliente è daltonico); ho chiesto di scurire il titolo e anche i testi, per mantenere una differenza fra i due.
+- **Fatto dall'AI:** titolo da `#D87702` a `#8A4300` (contrasto sul sabbia da 1,45:1 a 3,3:1, sopra il minimo di 3:1 per i testi grandi); testi e menu da `#752802` a `#471700` (da 4,6:1 a 6,8:1). Cursore e particelle usano gli stessi colori e si sono aggiornati da soli.
+- **Verifiche:** contrasti calcolati con la formula WCAG; anteprima controllata.
+
