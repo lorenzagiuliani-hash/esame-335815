@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="foto.css">
 </head>
 <body>
+  <a class="salta" href="#contenuto">Salta al contenuto</a>
+
   <header class="intestazione">
     <nav aria-label="Navigazione principale">
       <ul class="menu">
@@ -22,12 +24,14 @@
     </nav>
   </header>
 
-  <main>
+  <main id="contenuto" tabindex="-1">
     <h1 class="solo-lettori">Vedo cose</h1>
 
     <!-- L'anello di foto. Cliccando una foto la "fotocamera" si avvicina;
          poi si scorre seguendo il cerchio. -->
     <section id="vista-anello" class="vista-anello" aria-label="Foto disposte ad anello: trascina per far girare l'anello, clicca una foto per avvicinarti">
+      <p id="istruzioni-anello" class="solo-lettori">Usa le frecce per passare da una foto all'altra e Invio per aprirla. Da vicino le frecce scorrono le foto, Esc torna all'anello.</p>
+
       <div id="scena" class="scena">
         <div id="anello" class="anello"></div>
       </div>

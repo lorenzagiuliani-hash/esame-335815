@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="cursore.css">
 </head>
 <body>
+  <a class="salta" href="#titolo">Salta al contenuto</a>
+
   <main>
     <!-- Prima schermata: scorrendo, il nome si allunga, torna su e sotto compare la presentazione -->
     <section id="apertura" class="apertura">
@@ -25,7 +27,8 @@
           </nav>
         </header>
 
-        <h1 id="titolo" class="titolo">JAAC.PO</h1>
+        <!-- tabindex="-1": qui arriva il link "Salta al contenuto" -->
+        <h1 id="titolo" class="titolo" tabindex="-1">JAAC.PO</h1>
 
         <p id="presentazione" class="presentazione">
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor

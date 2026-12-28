@@ -52,6 +52,9 @@
     const carta = crea('button', 'carta');
     carta.type = 'button';
     carta.setAttribute('aria-label', 'Apri ' + f.titolo + ', ' + f.luogo.nome);
+    carta.setAttribute('aria-describedby', 'istruzioni-anello');
+    // Con il tasto Tab si entra nell'anello su una sola foto; poi ci si sposta con le frecce
+    carta.tabIndex = indice === 0 ? 0 : -1;
     carta.addEventListener('click', () => {
       if (trascinato) return;
       if (modo === 'anello') apri(indice);
@@ -95,7 +98,7 @@
     // Vista da lontano: schede piccole su un anello come prima
     const schedaLontana = limita(lw * 0.08, 60, 170);
     const scalaLontana = schedaLontana / larghezza;
-    const raggioLontano = Math.min(lw * (telefono ? 0.36 : 0.3), lh * 0.45, 640) / scalaLontana;
+    const raggioLontano = Math.min(lw * (telefono ? 0.42 : 0.3), lh * 0.45, 640) / scalaLontana;
 
     // Vista da vicino: l'anello si allarga, così le foto vicine si vedono appena ai lati
     const spazio = lw * 0.05;
@@ -112,12 +115,12 @@
 
     anello.style.setProperty('--larghezza-carta', larghezza + 'px');
     anello.style.setProperty('--altezza-carta', altezza + 'px');
-    document.documentElement.style.setProperty('--larghezza-carta', larghezza + 'px');
+    vistaAnello.style.setProperty('--larghezza-carta', larghezza + 'px');
 
-    // Testi e "torna indietro" sotto e sopra la foto vicina
+    // Testi e "torna indietro" sotto e accanto alla foto vicina
     didascalia.style.top = (sopraFoto + altezza) + 'px';
     didascalia.style.width = larghezza + 'px';
-    torna.style.top = (sopraFoto - 40) + 'px';
+    torna.style.top = (telefono ? sopraFoto - 40 : sopraFoto) + 'px';
 
     disegna();
   }
@@ -165,6 +168,14 @@
   // Rotazione che porta la foto i davanti alla fotocamera, scegliendo la strada più corta
   function rotazionePer(i) {
     const obiettivo = -i * PASSO;
+    return stato.rotazione + normalizza(obiettivo - stato.rotazione);
+  }
+
+  // Da lontano le schede davanti sono "di taglio": con la tastiera porto la foto scelta
+  // su un lato dell'anello, dove si vede bene di fronte
+  const LATO = -65;
+  function rotazioneDiLato(i) {
+    const obiettivo = -i * PASSO + LATO;
     return stato.rotazione + normalizza(obiettivo - stato.rotazione);
   }
 
@@ -216,7 +227,8 @@
     anima({ vicino: 1, rotazione: rotazionePer(i) }, 1.4, 'power3.inOut', () => {
       modo = 'foto';
       mostraDettagli(true);
-      torna.focus({ focusVisible: false });
+      carte.forEach((c) => { c.tabIndex = -1; }); // da vicino le schede non si raggiungono col Tab
+      torna.focus();
     });
   }
 
@@ -236,7 +248,8 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
     anima({ vicino: 0 }, 1.3, 'power3.inOut', () => {
       modo = 'anello';
-      carte[attuale].focus({ preventScroll: true, focusVisible: false });
+      scegliCarta(attuale, false);
+      carte[attuale].focus({ preventScroll: true });
     });
   }
 
@@ -297,20 +310,52 @@
   });
 
   // ---------- Tastiera ----------
+  // Nell'anello: il Tab entra su una sola foto, le frecce passano alla precedente o alla successiva
+  // (l'anello gira per portarla di lato, dove si vede bene), Invio la apre.
+  // Da vicino: le frecce scorrono le foto, Esc torna all'anello.
+  let cartaScelta = 0;
+
+  function scegliCarta(i, focus) {
+    const n = ((i % N) + N) % N;
+    carte[cartaScelta].tabIndex = -1;
+    carte[n].tabIndex = 0;
+    cartaScelta = n;
+    attuale = n;
+    if (focus) {
+      carte[n].focus({ preventScroll: true });
+      velocita = 0;
+      anima({ rotazione: rotazioneDiLato(n) }, 0.6, 'power2.out');
+    }
+  }
+
   document.addEventListener('keydown', (evento) => {
     if (modo === 'foto') {
       if (evento.key === 'ArrowRight') vai(attuale + 1);
       if (evento.key === 'ArrowLeft') vai(attuale - 1);
       if (evento.key === 'Escape') chiudi();
     } else if (modo === 'anello' && anello.contains(document.activeElement)) {
-      if (evento.key === 'ArrowLeft') { stato.rotazione += 10; disegna(); }
-      if (evento.key === 'ArrowRight') { stato.rotazione -= 10; disegna(); }
+      const i = carte.indexOf(document.activeElement);
+      if (evento.key === 'ArrowRight' || evento.key === 'ArrowDown') { evento.preventDefault(); scegliCarta(i + 1, true); }
+      if (evento.key === 'ArrowLeft' || evento.key === 'ArrowUp') { evento.preventDefault(); scegliCarta(i - 1, true); }
+      if (evento.key === 'Home') { evento.preventDefault(); scegliCarta(0, true); }
+      if (evento.key === 'End') { evento.preventDefault(); scegliCarta(N - 1, true); }
+    }
+  });
+
+  // Quando si arriva sull'anello col Tab, la foto scelta viene portata di lato
+  anello.addEventListener('focusin', (evento) => {
+    const i = carte.indexOf(evento.target);
+    if (modo === 'anello' && i >= 0 && evento.target.matches(':focus-visible')) {
+      velocita = 0;
+      anima({ rotazione: rotazioneDiLato(i) }, 0.6, 'power2.out');
     }
   });
 
   // ---------- L'anello gira da solo quando è visto da lontano ----------
   function gira() {
-    if (modo === 'anello' && !premuto) {
+    // Si ferma mentre si usa la tastiera sull'anello, così la foto scelta resta ferma
+    const tastiera = anello.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+    if (modo === 'anello' && !premuto && !tastiera) {
       stato.rotazione += GIRO_DA_SOLO + velocita;
       velocita *= 0.95;
       disegna();

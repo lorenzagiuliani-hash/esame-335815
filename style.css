@@ -202,6 +202,40 @@ body {
   pointer-events: none;
 }
 
+/* ---------- Navigazione da tastiera ---------- */
+
+/* "Salta al contenuto": il primo elemento raggiunto col Tab.
+   È nascosto sopra lo schermo e compare solo quando riceve il focus. */
+.salta {
+  position: absolute;
+  top: -10rem;
+  left: var(--margine);
+  z-index: 100;
+  padding: 0.6em 1em;
+  border-radius: 6px;
+  background: var(--marrone);
+  color: var(--sabbia);
+  font-size: clamp(0.9rem, 1.1vw, 1.2rem);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.salta:focus {
+  top: calc(var(--margine) * 0.6);
+}
+
+/* Contorno di focus ben visibile per tutto ciò che si raggiunge col Tab */
+:focus-visible {
+  outline: 3px solid var(--marrone);
+  outline-offset: 0.25em;
+}
+
+/* Dove arriva "Salta al contenuto" non serve il contorno: non è un elemento da cliccare */
+#contenuto:focus,
+#titolo:focus {
+  outline: none;
+}
+
 /* ---------- Testo solo per lettori di schermo ---------- */
 .solo-lettori {
   position: absolute;

@@ -58,8 +58,11 @@
 }
 
 .carta:focus-visible {
-  outline: 6px solid var(--marrone);
-  outline-offset: 4px;
+  /* Scelta con la tastiera: la scheda diventa marrone scuro, con un contorno grande
+     (da lontano l'anello è rimpicciolito, così resta ben visibile) */
+  background: var(--marrone);
+  outline: 24px solid var(--marrone);
+  outline-offset: 16px;
 }
 
 /* ---------- Testi e "torna indietro" (visibili quando la fotocamera è vicina) ---------- */
@@ -76,10 +79,10 @@
   opacity: 1;
 }
 
-/* "torna indietro": sopra la foto, allineato al suo bordo sinistro */
+/* "torna indietro": a sinistra della foto, in alto */
 .torna {
   position: absolute;
-  left: calc(50% - var(--larghezza-carta) / 2);
+  right: calc(50% + var(--larghezza-carta) / 2 + 2vw);
   z-index: 2;
   display: inline-flex;
   flex-direction: column;
@@ -219,6 +222,12 @@
 @media (max-width: 800px) {
   .carta {
     border-radius: 16px;
+  }
+
+  /* "torna indietro" sopra la foto, a sinistra */
+  .torna {
+    right: auto;
+    left: 10vw;
   }
 
   .griglia-altre {
