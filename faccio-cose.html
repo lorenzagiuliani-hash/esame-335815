@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="cursore.css">
   <link rel="stylesheet" href="musica.css">
+  <link rel="stylesheet" href="canzone.css">
 </head>
 <body>
   <a class="salta" href="#contenuto">Salta al contenuto</a>
@@ -27,22 +28,40 @@
   <main id="contenuto" class="pagina-musica" tabindex="-1">
     <h1 class="solo-lettori">Faccio cose</h1>
 
-    <article class="brano">
-      <!-- Titolo della canzone: a sinistra, non al centro -->
+    <!-- Annuncia lo stato ai lettori di schermo -->
+    <p id="stato-canzone" class="solo-lettori" role="status">Caricamento delle canzoni in corso.</p>
+
+    <!-- Stati: caricamento, nessun dato, errore. Sparisce quando arrivano le canzoni -->
+    <article id="stati" class="brano" data-stato="caricamento" aria-busy="true">
       <header class="brano-testi">
-        <h2 class="brano-titolo">Titolo canzone</h2>
-        <p class="brano-info">Jaac.po · singolo, 2025</p>
+        <h2 id="messaggio-titolo" class="brano-titolo">Jaac.po</h2>
+        <p id="messaggio-testo" class="brano-info">Sto cercando le canzoni…</p>
+        <!-- Compare solo in caso di errore -->
+        <button id="riprova" class="pulsante-canzone" type="button" data-testo="Riprova" hidden>Riprova</button>
       </header>
 
-      <!-- Nuvola di puntini che si muove (disegnata da musica.js) -->
+      <!-- Nuvola di puntini degli stati: cerchio, X o punto di domanda (musica.js) -->
       <canvas id="nuvola" class="nuvola" aria-hidden="true"></canvas>
 
-      <!-- Link alla canzone: sotto la nuvola, un po' a destra -->
-      <a class="link-ascolta" href="#" data-testo="Ascolta la canzone">Ascolta la canzone</a>
+      <a class="link-ascolta" href="https://linktr.ee/jaac.po" target="_blank" rel="noopener" data-testo="Ascolta la canzone">Ascolta la canzone</a>
     </article>
+
+    <!-- Le canzoni (almeno 3), ognuna con avvia/pausa, la sua nuvola di puntini
+         e il link al Linktree. Le crea canzone.js con i dati di iTunes -->
+    <ol id="lista-canzoni" class="lista-canzoni" hidden></ol>
   </main>
 
+  <footer class="piede">
+    <ul class="profili">
+      <li><a href="https://www.instagram.com/JAAC.PO" target="_blank" rel="noopener" data-testo="Instagram">Instagram</a></li>
+      <li><a href="https://open.spotify.com/intl-it/artist/4daFX5p5DT4YGEI5sJGNX3" target="_blank" rel="noopener" data-testo="Spotify">Spotify</a></li>
+      <li><a href="https://soundcloud.com/jaacpo" target="_blank" rel="noopener" data-testo="SoundCloud">SoundCloud</a></li>
+    </ul>
+    <p class="fonte">Titolo, data e anteprima audio: <a href="https://performance-partners.apple.com/search-api" target="_blank" rel="noopener">iTunes Search API</a> di Apple. Le anteprime sono fornite da Apple a scopo promozionale; i diritti della musica restano dell'artista.</p>
+  </footer>
+
   <script src="musica.js"></script>
+  <script src="canzone.js"></script>
   <script src="cursore.js"></script>
 </body>
 </html>
