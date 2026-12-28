@@ -19,15 +19,24 @@
 
   const MARGINE = 80; // spazio intorno al testo in cui i puntini possono partire
 
-  // 1. Divide il testo in parole, ognuna dentro uno <span>
-  const parole = testo.textContent.trim().split(/\s+/);
+  // 1. Divide il testo in parole, ognuna dentro uno <span>.
+  //    Gli a capo (<br>) scritti nell'HTML restano dove sono.
+  const pezzi = [];
+  testo.childNodes.forEach((nodo) => {
+    if (nodo.nodeName === 'BR') pezzi.push('\n');
+    else pezzi.push(...nodo.textContent.trim().split(/\s+/).filter(Boolean));
+  });
   testo.textContent = '';
-  parole.forEach((parola, i) => {
+  pezzi.forEach((pezzo, i) => {
+    if (pezzo === '\n') {
+      testo.append(document.createElement('br'));
+      return;
+    }
     const span = document.createElement('span');
     span.className = 'parola';
-    span.textContent = parola;
+    span.textContent = pezzo;
     testo.append(span);
-    if (i < parole.length - 1) testo.append(' ');
+    if (i < pezzi.length - 1 && pezzi[i + 1] !== '\n') testo.append(' ');
   });
   document.documentElement.classList.add('particelle');
   const spans = testo.querySelectorAll('.parola');
@@ -96,6 +105,7 @@
   }
 
   function prepara() {
+    // Per misurare le parole il testo deve essere al suo posto, senza spostamenti
     const origine = testo.getBoundingClientRect();
     const scala = window.devicePixelRatio || 1;
     tela.style.width = (origine.width + MARGINE * 2) + 'px';
