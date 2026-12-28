@@ -140,3 +140,15 @@ Il codice scritto con l'AI viene copiato in VS Code, controllato nel browser e s
   - il testo di descrizione è stato tolto da `vedo-cose.html`, `foto.js` e `foto.css`;
   - in `canzone.css` il menu di «Faccio cose» è fisso in alto, con lo stesso sfondo sabbia e la stessa grana della pagina (`background-attachment: fixed`), così non si vede il bordo e le canzoni passano sotto senza sovrapporsi alle scritte.
 - **Verifiche:** controllato a 1440 e 375 px: la foto aperta è centrata, «torna indietro» non copre le foto accanto, il menu di «Faccio cose» resta in alto scorrendo e si clicca.
+
+## Sessione 12 — Testo di presentazione della home
+
+- **Indicazioni date all'AI:** ho tolto il lorem ipsum e ho scritto io il testo, in prima persona come se parlasse Jaac.po, su tre righe:
+  «Nulla di serio, ma tutto importante.
+  Qui ci sono i posti che ho visto e un po' di musica che ho fatto.
+  Niente di definitivo, solo quello che per adesso vale la pena tenere.»
+  Ho chiesto che dopo ogni punto il testo vada a capo.
+- **Correzioni mie:** l'AI aveva proposto un testo in terza persona («Jaac.po guarda le cose e le fotografa…»): l'ho scartato, perché nel sito parla lui in prima persona, e ho tenuto solo l'idea dei posti visti e della musica fatta.
+- **Fatto dall'AI:** gli a capo sono scritti nell'HTML con `<br>`; `particelle.js` è stato modificato perché, quando divide il testo in parole per le particelle, tenga gli a capo al loro posto (prima li cancellava e le frasi finivano tutte di seguito).
+- **Problema risolto:** sul sito il testo all'inizio non andava a capo perché era rimasta la versione vecchia di `particelle.js`; l'ho sostituita e ho ricaricato la pagina senza la memoria del browser (Cmd+Shift+R).
+- **Verifiche:** controllato a schermo pieno e su telefono: le parole si formano dalle particelle scorrendo e ogni frase comincia su una riga nuova; su schermi stretti le frasi lunghe vanno a capo da sole.
